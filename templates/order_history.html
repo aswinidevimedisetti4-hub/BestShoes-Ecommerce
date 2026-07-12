@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Orders – ShoesMart{% endblock %}
+{% block content %}
+<div class="section" style="max-width:980px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px;">
+    <div>
+      <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;">My Orders</h1>
+      <p style="font-size:13px;color:#888;">Review order status, totals, and invoices from the checkout flow.</p>
+    </div>
+    <a href="{{ url_for('products') }}" class="auth-btn" style="display:inline-block;width:auto;padding:12px 22px;">Continue Shopping</a>
+  </div>
+
+  {% if orders %}
+    <div style="display:grid;gap:16px;">
+      {% for order in orders %}
+      <div class="reveal show" style="background:#fff;border:1px solid #eee;border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(0,0,0,.04);">
+        <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <p style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;">Order #{{ order.order_number }}</p>
+            <h2 style="font-size:18px;font-weight:800;">{{ order.full_name }}</h2>
+            <p style="font-size:13px;color:#666;margin-top:4px;">{{ order.city }}, {{ order.state }} · {{ order.created_at.strftime('%d %b %Y') }}</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:14px;font-weight:800;">₹{{ "%.2f"|format(order.total) }}</p>
+            <p style="font-size:12px;color:#666;">{{ order.payment_method }} · <span style="color:{% if order.payment_status == 'paid' %}#22c55e{% else %}#f59e0b{% endif %};font-weight:700;">{{ order.payment_status|upper }}</span></p>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+          <span style="padding:8px 12px;border-radius:999px;background:#f5f5f5;font-size:12px;font-weight:600;">Subtotal ₹{{ "%.2f"|format(order.subtotal) }}</span>
+          <span style="padding:8px 12px;border-radius:999px;background:#f5f5f5;font-size:12px;font-weight:600;">Delivery {% if order.delivery_fee == 0 %}FREE{% else %}₹{{ "%.2f"|format(order.delivery_fee) }}{% endif %}</span>
+          <span style="padding:8px 12px;border-radius:999px;background:#f5f5f5;font-size:12px;font-weight:600;">Status {{ order.order_status|upper }}</span>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+          <a href="{{ url_for('invoice', order_id=order.id) }}" class="auth-btn" style="display:inline-block;width:auto;padding:11px 18px;">View Invoice</a>
+          <a href="{{ url_for('products') }}" class="auth-btn" style="display:inline-block;width:auto;padding:11px 18px;background:#fff;color:#111;border:1.5px solid #111;">Buy Again</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="wishlist-empty">
+      <div class="wi">🧾</div>
+      <p style="color:#888;font-size:15px;">You have no orders yet.</p>
+      <a href="{{ url_for('products') }}" class="auth-btn" style="display:inline-block;width:auto;padding:12px 28px;margin-top:18px;">Browse Products</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

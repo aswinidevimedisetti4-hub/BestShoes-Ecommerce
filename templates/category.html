@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ category|capitalize }} Footwear – ShoesMart{% endblock %}
+{% block content %}
+
+<div style="background:#111;padding:50px 30px;text-align:center;color:#fff;">
+  <p style="font-size:11px;color:#666;letter-spacing:1px;">Home / {{ category|capitalize }}</p>
+  <h1 style="font-size:40px;font-weight:900;margin-top:8px;">{{ category|capitalize }} Footwear</h1>
+</div>
+
+<div class="section">
+  {% if products %}
+  <div class="prod-grid">
+    {% for p in products %}
+    <div class="prod-card reveal show" data-href="{{ url_for('product_detail', product_id=p.id) }}" onclick="window.location.href=this.dataset.href">
+      <div class="prod-img">
+        <img src="{{ p.image_url or default_image }}" alt="{{ p.name }}"/>
+        {% if logged_in %}
+        <button class="heart-btn" onclick="event.stopPropagation();toggleWish({{ p.id }}, this)"><i class="fa-regular fa-heart"></i></button>
+        {% endif %}
+      </div>
+      <div class="prod-info">
+        <p style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">{{ p.brand }} · {{ p.subcategory }}</p>
+        <p class="prod-name">{{ p.name }}</p>
+        <p class="prod-rating">★★★★★ <span style="color:#aaa;font-size:11px;">({{ p.review_count }})</span></p>
+        <p class="prod-price">₹{{ "%.0f"|format(p.price) }}{% if p.old_price %}<span class="old">₹{{ "%.0f"|format(p.old_price) }}</span>{% endif %}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="wishlist-empty">
+    <div class="wi">👟</div>
+    <p style="color:#888;">No products found in this category yet.</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function toggleWish(productId, btn) {
+  fetch(`/wishlist/add/${productId}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => { if (data.success) { btn.classList.add('liked'); btn.innerHTML = '<i class="fa fa-heart"></i>'; } });
+}
+</script>
+{% endblock %}

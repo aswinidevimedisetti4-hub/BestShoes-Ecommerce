@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed – ShoesMart{% endblock %}
+{% block content %}
+<div class="success-page">
+  <div class="success-circle"><i class="fa fa-check"></i></div>
+  <h2>Order Placed Successfully!</h2>
+  <p style="color:#888;font-size:14px;">Thank you for shopping with ShoesMart. A confirmation has been sent to your email.</p>
+  <div class="order-num-pill">Order #{{ order.order_number }}</div>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+    <a href="{{ url_for('invoice', order_id=order.id) }}" class="auth-btn" style="display:inline-block;width:auto;padding:13px 28px;">
+      <i class="fa fa-file-invoice"></i> View Invoice
+    </a>
+    <a href="{{ url_for('home') }}" class="auth-btn" style="display:inline-block;width:auto;padding:13px 28px;background:#fff;color:#111;border:1.5px solid #111;">
+      Continue Shopping
+    </a>
+  </div>
+  <p style="margin-top:24px;font-size:12px;color:#aaa;">
+    Payment Method: <strong>{{ order.payment_method }}</strong> &nbsp;|&nbsp;
+    Status: <strong style="color:{% if order.payment_status=='paid' %}#22c55e{% else %}#f59e0b{% endif %}">{{ order.payment_status|upper }}</strong>
+  </p>
+</div>
+{% endblock %}

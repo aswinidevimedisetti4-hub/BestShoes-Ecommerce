@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist – ShoesMart{% endblock %}
+{% block content %}
+<div class="section">
+  <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;">My Wishlist</h1>
+  <p style="font-size:13px;color:#888;margin-bottom:28px;">{{ items|length }} item{{ 's' if items|length != 1 }} saved · no limit, no expiry</p>
+
+  {% if items %}
+  <div class="prod-grid">
+    {% for p in items %}
+    <div class="prod-card reveal show" id="wish-{{ p.id }}">
+      <div class="prod-img" data-href="{{ url_for('product_detail', product_id=p.id) }}" onclick="window.location.href=this.dataset.href">
+        <img src="{{ p.image_url or default_image }}" alt="{{ p.name }}"/>
+        <button class="heart-btn liked" onclick="event.stopPropagation();removeWish({{ p.id }})"><i class="fa fa-heart"></i></button>
+      </div>
+      <div class="prod-info">
+        <p style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">{{ p.brand }}</p>
+        <p class="prod-name">{{ p.name }}</p>
+        <p class="prod-price">₹{{ "%.0f"|format(p.price) }}{% if p.old_price %}<span class="old">₹{{ "%.0f"|format(p.old_price) }}</span>{% endif %}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="wishlist-empty">
+    <div class="wi">🤍</div>
+    <p style="color:#888;font-size:15px;">Your wishlist is empty.<br/>Tap the heart icon on any product to save it here.</p>
+    <a href="{{ url_for('home') }}" class="auth-btn" style="display:inline-block;width:auto;padding:12px 28px;margin-top:18px;">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function removeWish(productId) {
+  fetch(`/wishlist/remove/${productId}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        const card = document.getElementById('wish-' + productId);
+        card.style.transition = 'opacity .3s, transform .3s';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(.9)';
+        setTimeout(() => card.remove(), 300);
+      }
+    });
+}
+</script>
+{% endblock %}

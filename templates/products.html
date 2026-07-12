@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Products – ShoesMart{% endblock %}
+{% block content %}
+<section style="background:#0d0d0d;padding:70px 30px;text-align:center;color:#fff;">
+  <p style="color:#e53e3e;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;">All Collections</p>
+  <h1 style="font-size:clamp(34px,6vw,64px);font-weight:900;letter-spacing:-1.5px;margin:14px 0;">Browse Every Product</h1>
+  <p style="color:#999;font-size:14px;">Men · Women · Kids · New arrivals and best sellers</p>
+</section>
+
+<div class="section">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;">
+    <h2 style="font-size:24px;font-weight:800;">All Products</h2>
+  </div>
+
+  <div class="prod-grid">
+    {% for p in products %}
+    <div class="prod-card reveal show" data-href="{{ url_for('product_detail', product_id=p.id) }}" onclick="window.location.href=this.dataset.href">
+      <div class="prod-img">
+        <img src="{{ p.image_url or default_image }}" alt="{{ p.name }}"/>
+        {% if logged_in %}
+        <button class="heart-btn" onclick="event.stopPropagation();toggleWish({{ p.id }}, this)"><i class="fa-regular fa-heart"></i></button>
+        {% endif %}
+      </div>
+      <div class="prod-info">
+        <p style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">{{ p.brand }}</p>
+        <p class="prod-name">{{ p.name }}</p>
+        <p class="prod-rating">★★★★★ <span style="color:#aaa;font-size:11px;">({{ p.review_count }})</span></p>
+        <p class="prod-price">₹{{ "%.0f"|format(p.price) }}{% if p.old_price %}<span class="old">₹{{ "%.0f"|format(p.old_price) }}</span>{% endif %}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+function toggleWish(productId, btn) {
+  fetch(`/wishlist/add/${productId}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        btn.classList.add('liked');
+        btn.innerHTML = '<i class="fa fa-heart"></i>';
+      }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,3 @@
+﻿OK: Using product 1 / Nike Air Max 270 / size UK6
+OK: home page -> 200
+FAIL: home page did not render ShoesMart markup

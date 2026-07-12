@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Add New Product – ShoesMart Admin{% endblock %}
+{% block content %}
+<div class="create-form-box reveal show">
+  <h1>Add New Product</h1>
+  <p class="sub">Fill in all fields below. Required fields are validated before saving.</p>
+
+  <form method="POST">
+    <div class="form-group">
+      <label>Product Name *</label>
+      <input type="text" name="name" placeholder="Nike Air Max 270" required minlength="3"/>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Brand *</label>
+        <input type="text" name="brand" placeholder="Nike" required minlength="2"/>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select name="category" required>
+          <option value="">Select category</option>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+          <option value="kids">Kids</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Subcategory *</label>
+      <select name="subcategory" required>
+        <option value="">Select subcategory</option>
+        <optgroup label="Casual">
+          <option value="Sneakers">Sneakers</option>
+          <option value="Loafers">Loafers</option>
+          <option value="Boat shoes">Boat shoes</option>
+          <option value="Espadrilles">Espadrilles</option>
+        </optgroup>
+        <optgroup label="Formal/Dress">
+          <option value="Oxfords">Oxfords</option>
+          <option value="Derby shoes">Derby shoes</option>
+          <option value="Brogues">Brogues</option>
+          <option value="Monk straps">Monk straps</option>
+        </optgroup>
+        <optgroup label="Boots">
+          <option value="Chelsea boots">Chelsea boots</option>
+          <option value="Chukka boots">Chukka boots</option>
+          <option value="Combat boots">Combat boots</option>
+          <option value="Work boots">Work boots</option>
+        </optgroup>
+        <optgroup label="Sports/Athletic">
+          <option value="Running shoes">Running shoes</option>
+          <option value="Basketball shoes">Basketball shoes</option>
+          <option value="Training shoes">Training shoes</option>
+          <option value="Football/soccer cleats">Football/soccer cleats</option>
+          <option value="Hiking shoes">Hiking shoes</option>
+        </optgroup>
+        <optgroup label="Sandals/Open">
+          <option value="Flip-flops">Flip-flops</option>
+          <option value="Slides">Slides</option>
+          <option value="Sport sandals">Sport sandals</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price (₹) *</label>
+        <input type="number" name="price" placeholder="12999" min="1" step="0.01" required/>
+      </div>
+      <div class="form-group">
+        <label>Old Price (₹) — optional, for showing discount</label>
+        <input type="number" name="old_price" placeholder="18000" min="0" step="0.01"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea name="description" rows="3" placeholder="Max Air cushioning for all-day comfort..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Image URL * (must start with http)</label>
+      <input type="url" name="image_url" placeholder="https://images.unsplash.com/..." required/>
+    </div>
+
+    <div class="form-group">
+      <label>Available Sizes * (select at least one)</label>
+      <div class="checkbox-row">
+        {% for sz in ['UK3','UK4','UK5','UK6','UK7','UK8','UK9','UK10','UK11','UK12','UK13'] %}
+        <label class="checkbox-pill">
+          <input type="checkbox" name="sizes" value="{{ sz }}"/> {{ sz }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Stock Quantity *</label>
+      <input type="number" name="stock_qty" placeholder="25" min="0" required/>
+    </div>
+
+    <button type="submit" class="auth-btn">
+      <i class="fa fa-plus"></i> Create Product
+    </button>
+  </form>
+</div>
+{% endblock %}

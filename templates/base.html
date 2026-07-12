@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{% block title %}ShoesMart{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{{ url_for('home') }}" class="logo">Shoes<span>Mart</span></a>
+    <ul class="nav-links" style="display:flex;gap:26px;list-style:none;">
+      <li><a href="{{ url_for('home') }}">Home</a></li>
+      <li><a href="{{ url_for('products') }}">Products</a></li>
+      <li><a href="{{ url_for('category', cat_name='men') }}">Men</a></li>
+      <li><a href="{{ url_for('category', cat_name='women') }}">Women</a></li>
+      <li><a href="{{ url_for('category', cat_name='kids') }}">Kids</a></li>
+      <li><a href="{{ url_for('checkout') }}">Checkout</a></li>
+    </ul>
+    <div class="nav-actions">
+      {% if logged_in %}
+        <a href="{{ url_for('wishlist') }}" class="nav-icon" title="Wishlist"><i class="fa fa-heart"></i></a>
+        <a href="{{ url_for('order_history') }}" class="nav-icon" title="My Orders"><i class="fa fa-receipt"></i></a>
+        {% if is_admin_user %}
+        <a href="{{ url_for('create_product') }}" class="nav-icon" title="Admin"><i class="fa fa-screwdriver-wrench"></i></a>
+        {% endif %}
+        <a href="{{ url_for('cart_page') }}" class="nav-icon" title="Cart">
+          <i class="fa fa-bag-shopping"></i>
+          {% if cart_count %}<span class="badge-dot">{{ cart_count }}</span>{% endif %}
+        </a>
+        <span class="user-pill"><i class="fa fa-user fa-xs"></i> {{ current_user_name }}</span>
+        <a href="{{ url_for('logout') }}" class="nav-icon" title="Logout"><i class="fa fa-right-from-bracket"></i></a>
+      {% else %}
+        <a href="{{ url_for('cart_page') }}" class="nav-icon" title="Cart">
+          <i class="fa fa-bag-shopping"></i>
+          {% if cart_count %}<span class="badge-dot">{{ cart_count }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('login') }}" class="nav-icon" title="Login"><i class="fa-regular fa-user"></i></a>
+        <a href="{{ url_for('signup') }}" class="nav-icon" title="Register"><i class="fa fa-user-plus"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">
+        <i class="fa {% if category=='success' %}fa-circle-check{% elif category=='error' %}fa-circle-exclamation{% else %}fa-triangle-exclamation{% endif %}"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

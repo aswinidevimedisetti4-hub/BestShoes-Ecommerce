@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ order.order_number }} – ShoesMart{% endblock %}
+{% block content %}
+<div class="invoice-box reveal show">
+  <div class="invoice-head">
+    <div>
+      <div class="inv-logo">Shoes<span style="color:#e53e3e">Mart</span></div>
+      <p style="font-size:12px;color:#888;margin-top:4px;">Tax Invoice / Bill of Supply</p>
+    </div>
+    <div style="text-align:right;">
+      <p style="font-size:13px;font-weight:700;">Invoice #{{ order.order_number }}</p>
+      <p style="font-size:12px;color:#888;">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+    <div>
+      <p style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;margin-bottom:6px;">Billed To</p>
+      <p style="font-size:14px;font-weight:600;">{{ order.full_name }}</p>
+      <p style="font-size:13px;color:#666;">{{ order.address }}</p>
+      <p style="font-size:13px;color:#666;">{{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+      <p style="font-size:13px;color:#666;">{{ order.phone }} | {{ order.email }}</p>
+    </div>
+    <div>
+      <p style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;margin-bottom:6px;">Payment Details</p>
+      <p style="font-size:13px;">Method: <strong>{{ order.payment_method }}</strong></p>
+      <p style="font-size:13px;">Status: <strong style="color:{% if order.payment_status=='paid' %}#22c55e{% else %}#f59e0b{% endif %}">{{ order.payment_status|upper }}</strong></p>
+      <p style="font-size:13px;">Order Status: <strong>{{ order.order_status|upper }}</strong></p>
+    </div>
+  </div>
+
+  <table class="invoice-table">
+    <thead><tr><th>Product</th><th>Size</th><th>Qty</th><th style="text-align:right">Price</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.product_name }}</td>
+        <td>{{ item.size }}</td>
+        <td>{{ item.quantity }}</td>
+        <td style="text-align:right">₹{{ "%.2f"|format(item.price) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="invoice-total-row"><span>Subtotal</span><span>₹{{ "%.2f"|format(order.subtotal) }}</span></div>
+  <div class="invoice-total-row"><span>Delivery Fee</span><span>{% if order.delivery_fee==0 %}FREE{% else %}₹{{ "%.2f"|format(order.delivery_fee) }}{% endif %}</span></div>
+  <div class="invoice-total-row grand"><span>Total Paid</span><span>₹{{ "%.2f"|format(order.total) }}</span></div>
+
+  <button class="print-btn" onclick="window.print()"><i class="fa fa-print"></i> Print Invoice</button>
+</div>
+{% endblock %}

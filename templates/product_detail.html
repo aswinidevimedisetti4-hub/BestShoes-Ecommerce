@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} – ShoesMart{% endblock %}
+{% block content %}
+
+<div style="max-width:1000px;margin:30px auto;padding:0 30px;display:grid;grid-template-columns:1fr 1fr;gap:40px;">
+  <div class="reveal show" style="background:#f5f5f5;border-radius:14px;overflow:hidden;padding:12px;">
+    <div style="display:grid;gap:10px;">
+      <img id="mainPreview" src="{{ p.image_url or default_image }}" alt="{{ p.name }}" style="width:100%;height:320px;object-fit:cover;border-radius:10px;"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:#fff;border-radius:10px;padding:8px;border:1px solid #eee;">
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#aaa;margin-bottom:6px;">Front Angle</p>
+          <img id="frontAngle" src="{{ p.image_url or default_image }}" alt="Front angle" style="width:100%;height:120px;object-fit:cover;border-radius:8px;"/>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:8px;border:1px solid #eee;">
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#aaa;margin-bottom:6px;">Side Angle</p>
+          <img id="sideAngle" src="{{ p.image_url or default_image }}" alt="Side angle" style="width:100%;height:120px;object-fit:cover;border-radius:8px;"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal show">
+    <p style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:1px;">{{ p.brand }} · {{ p.subcategory }}</p>
+    <h1 style="font-size:24px;font-weight:800;margin:6px 0;">{{ p.name }}</h1>
+    <p style="color:#f59e0b;font-size:14px;margin-bottom:14px;">★★★★★ <span style="color:#aaa;">({{ p.review_count }} reviews)</span></p>
+    <p style="font-size:30px;font-weight:900;margin-bottom:4px;">
+      ₹{{ "%.0f"|format(p.price) }}
+      {% if p.old_price %}<span style="font-size:15px;color:#bbb;text-decoration:line-through;margin-left:8px;">₹{{ "%.0f"|format(p.old_price) }}</span>{% endif %}
+    </p>
+    <p style="font-size:12px;color:#aaa;margin-bottom:20px;">Price incl. of all taxes</p>
+
+    <p id="productDetails" style="font-size:13px;color:#666;line-height:1.7;margin-bottom:22px;">{{ p.description }}</p>
+
+    <p style="font-size:13px;font-weight:700;margin-bottom:10px;">Select Size</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;" id="sizeGrid">
+      {% for sz in p.sizes_available.split(',') %}
+      <button type="button" class="size-opt" data-size="{{ sz }}" onclick="selectSize(this)"
+        style="min-width:60px;height:42px;border:1.5px solid #ddd;border-radius:6px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;">
+        {{ sz.replace('UK','UK ') }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <p style="font-size:13px;font-weight:700;margin-bottom:10px;">Choose Color</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;" id="colorGrid">
+      {% for color in ['Black','White','Red','Blue','Grey'] %}
+      <button type="button" class="color-opt" data-color="{{ color }}" onclick="selectColor(this)"
+        style="display:flex;align-items:center;gap:8px;padding:9px 12px;border:1.5px solid #ddd;border-radius:999px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;">
+        <span style="width:14px;height:14px;border-radius:50%;background:{{ '#111' if color == 'Black' else '#f5f5f5' if color == 'White' else '#e53e3e' if color == 'Red' else '#007bff' if color == 'Blue' else '#9ca3af' }};border:1px solid #ccc;"></span>
+        {{ color }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <p style="font-size:12px;color:{% if p.stock_qty > 0 %}#22c55e{% else %}#e53e3e{% endif %};font-weight:600;margin-bottom:18px;">
+      {% if p.stock_qty > 0 %}✓ In Stock ({{ p.stock_qty }} available){% else %}✗ Out of Stock{% endif %}
+    </p>
+
+    <div style="display:flex;gap:12px;">
+      {% if logged_in %}
+      <button onclick="toggleWish({{ p.id }})" style="flex:1;padding:14px;border:1.5px solid #111;border-radius:25px;background:#fff;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;">
+        <i class="fa-regular fa-heart"></i> Wishlist
+      </button>
+      {% endif %}
+      <button onclick="addToCart()" id="atcBtn" style="flex:2;padding:14px;border:none;border-radius:25px;background:#e53e3e;color:#fff;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;">
+        <i class="fa fa-bag-shopping"></i> Add to Cart
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedSize = null;
+let selectedColor = null;
+const colorMap = {
+  Black: {
+    image: '{{ p.image_url or default_image }}',
+    side: '{{ p.image_url or default_image }}',
+    detail: '{{ p.description }}'
+  },
+  White: {
+    image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&q=80',
+    side: 'https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=600&q=80',
+    detail: 'Clean white finish with premium foam cushioning and breathable knit upper.'
+  },
+  Red: {
+    image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=600&q=80',
+    side: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80',
+    detail: 'Bold red finish designed for standout streetwear style and comfort.'
+  },
+  Blue: {
+    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80',
+    side: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&q=80',
+    detail: 'Cool blue tone with a sleek profile for everyday wear.'
+  },
+  Grey: {
+    image: 'https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=600&q=80',
+    side: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=600&q=80',
+    detail: 'Neutral grey finish that pairs easily with any outfit.'
+  }
+};
+function selectSize(btn) {
+  document.querySelectorAll('.size-opt').forEach(b => { b.style.background = '#fff'; b.style.color = '#111'; b.style.borderColor = '#ddd'; });
+  btn.style.background = '#111'; btn.style.color = '#fff'; btn.style.borderColor = '#111';
+  selectedSize = btn.dataset.size;
+}
+function selectColor(btn) {
+  document.querySelectorAll('.color-opt').forEach(b => { b.style.background = '#fff'; b.style.color = '#111'; b.style.borderColor = '#ddd'; });
+  btn.style.background = '#111'; btn.style.color = '#fff'; btn.style.borderColor = '#111';
+  selectedColor = btn.dataset.color;
+  const item = colorMap[selectedColor];
+  if (item) {
+    document.getElementById('mainPreview').src = item.image;
+    document.getElementById('frontAngle').src = item.image;
+    document.getElementById('sideAngle').src = item.side;
+    document.getElementById('productDetails').textContent = item.detail;
+  }
+}
+function addToCart() {
+  if (!selectedSize) { alert('Please select a size first!'); return; }
+  if (!selectedColor) { alert('Please select a color first!'); return; }
+  if (!selectedSize) { alert('Please select a size first!'); return; }
+  fetch('/cart/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      product_id: {{ p.id }},
+      name: {{ p.name|tojson }},
+      price: {{ p.price }},
+      img: {{ p.image_url|tojson }},
+      size: selectedSize
+    })
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      const btn = document.getElementById('atcBtn');
+      btn.innerHTML = '<i class="fa fa-check"></i> Added!';
+      btn.style.background = '#22c55e';
+      setTimeout(() => { btn.innerHTML = '<i class="fa fa-bag-shopping"></i> Add to Cart'; btn.style.background = '#e53e3e'; }, 1500);
+    }
+  });
+}
+function toggleWish(productId) {
+  fetch(`/wishlist/add/${productId}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => { if (data.success) alert('❤️ Added to wishlist!'); });
+}
+</script>
+{% endblock %}
